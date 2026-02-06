@@ -1,0 +1,21 @@
+version: '3'
+services:
+  zookeeper:
+    image: wurstmeister/zookeeper
+    ports:
+      - "2181:2181"
+  kafka:
+    image: wurstmeister/kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ADVERTISED_HOST_NAME: localhost
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      # 设置保留时间短一点方便测试（这里设为1小时），模拟生产配置
+      KAFKA_LOG_RETENTION_HOURS: 1
+      # 设置段大小设置小一点，方便复现"保留时间失效"的问题（设为1MB）
+      KAFKA_LOG_SEGMENT_BYTES: 1048576
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
